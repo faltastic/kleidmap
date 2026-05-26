@@ -18,7 +18,7 @@ let myFont;
 
 function preload() {
     myFont = loadFont('assets/Roboto.ttf');
-    video = createVideo(['assets/v-web.mp4']);
+    video = createVideo(['assets/v-web-0.mp4']);
     //video = createVideo(['https://faltas.crd.co/assets/videos/vkleid.mp4']);
     video.hide();
 }
@@ -27,25 +27,35 @@ function setup() {
     createCanvas(windowWidth, windowHeight, WEBGL);
 
     textFont(myFont);
+    textAlign(CENTER);
+    textSize(20);
 
     pMapper = createProjectionMapper(this);
     // quadMap = pMapper.createQuadMap(video.width, video.height);
     quadMap = pMapper.createPolyMap(9);
     pMapper.load("maps/map.json");
+    pMapper.toggleCalibration();
+
+    video.noLoop();
+    video.play();
+    video.pause();
 }
 
 function draw() {
     background(0);
 
-    displayFrameRate();
+    // displayFrameRate();
 
+     quadMap.displayTexture(video);
 
     if (isPlaying) {
-        quadMap.displayTexture(video);
+        // quadMap.displayTexture(video);
     }
     else {
-        fill(255);
-        text("click to play", 0, 0);
+        fill(0);
+        text("M to toggle mapping", 0, 70);
+        text("F: Fullscreen, P: Replay, Space: Pause", 0, 100);
+
     }
 }
 
@@ -58,20 +68,30 @@ function keyPressed() {
             let fs = fullscreen();
             fullscreen(!fs);
             break;
+        case 'p':
+            video.stop();
+            video.play();
+            isPlaying=true;
+            break;
+        case ' ':
+          video.pause();
+          isPlaying=false;
+          break;
         case 'l':
             pMapper.load("maps/map.json");
             break;
-
         case 's':
             pMapper.save("map.json");
             break;
+
+
     }
 }
 
-function mousePressed() {
-    isPlaying = true;
-    video.loop();
-}
+// function mousePressed() {
+//     isPlaying = true;
+//     video.loop();
+// }
 
 function windowResized() {
     resizeCanvas(windowWidth, windowHeight);
